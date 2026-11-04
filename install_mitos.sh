@@ -1,8 +1,9 @@
-#!/usr/bin/env bash
+#!/bin/sh
 #
 # install_mitos.sh — 安装/更新 mitos 并完成首次配置
+# 兼容 POSIX sh（dash / busybox ash / bash），可通过 `curl ... | sh` 直接执行
 #
-set -euo pipefail
+set -eu
 
 CONFIG_URL="https://raw.githubusercontent.com/yjsx86/dotfile/refs/heads/main/.config/mitos/config.toml"
 INSTALL_URL="https://mitos.computer/install.sh"
@@ -28,7 +29,7 @@ fi
 
 # 2.1) 下载 config.toml 到 ~/.config/mitos/config.toml
 mkdir -p "$CONFIG_DIR"
-if [[ -f "$CONFIG_FILE" ]]; then
+if [ -f "$CONFIG_FILE" ]; then
     BACKUP="$CONFIG_FILE.bak.$(date +%Y%m%d%H%M%S)"
     cp "$CONFIG_FILE" "$BACKUP"
     echo ">>> 已有配置文件，备份到: $BACKUP"
@@ -45,7 +46,8 @@ else
     echo ">>> 已在 ~/.zshrc 第一行插入 PATH 配置。"
 fi
 
-# 使配置生效（仅对当前脚本子进程有效，见脚本末尾说明）
-source "$ZSHRC"
+# 尝试加载 zshrc（仅在脚本子进程内生效；加容错，zshrc 中若有 zsh 专有语法也不会中断脚本）
+# shellcheck disable=SC1090
+. "$ZSHRC" >/dev/null 2>&1 || true
 
-echo ">>> 全部完成。"
+echo ">>> 全部完成。新开的 zsh 终端会自动生效；当前已打开的终端请手动执行: source ~/.zshrc"
