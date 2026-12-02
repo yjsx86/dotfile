@@ -1,5 +1,5 @@
-# base16_default, github_dark
-theme = "github_dark"
+# jetbrains_dark, dark_plus
+theme = "jetbrains_dark"
 
 [editor]
 line-number = "relative"   # 行号显示：relative 显示相对距离，absolute 显示绝对行号
